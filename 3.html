@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kruskal vs Prim - Minimum Spanning Tree</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eef2ff, #f8fafc);
+            color: #1e293b;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1150px;
+            margin: 35px auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #3730a3;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #64748b;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .graph {
+            position: relative;
+            height: 500px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .edge {
+            stroke: #94a3b8;
+            stroke-width: 3;
+        }
+
+        .mst-edge {
+            stroke: #4f46e5;
+            stroke-width: 6;
+        }
+
+        .node {
+            fill: #4f46e5;
+            stroke: white;
+            stroke-width: 3;
+        }
+
+        .node-text {
+            fill: white;
+            font-size: 16px;
+            font-weight: bold;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+
+        .weight {
+            fill: #1e293b;
+            font-size: 15px;
+            font-weight: bold;
+            text-anchor: middle;
+        }
+
+        button {
+            padding: 12px 22px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            background: #4f46e5;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3730a3;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .result {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #4f46e5;
+        }
+
+        .result h3 {
+            color: #3730a3;
+            margin-top: 0;
+        }
+
+        .edge-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .edge-list li {
+            padding: 9px;
+            margin: 6px 0;
+            background: #eef2ff;
+            border-radius: 6px;
+        }
+
+        .cost {
+            font-size: 20px;
+            font-weight: bold;
+            color: #16a34a;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #eef2ff;
+            color: #3730a3;
+        }
+
+        .complexity {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .complexity-box {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .complexity-box h3 {
+            color: #3730a3;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+
+        @media(max-width: 600px) {
+
+            .container {
+                width: 95%;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .graph {
+                height: 400px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+
+    <!-- HEADER -->
+
+    <header>
+
+        <h1>
+            Minimum Spanning Tree
+        </h1>
+
+        <p>
+            Kruskal's Algorithm vs Prim's Algorithm
+        </p>
+
+    </header>
+
+
+    <!-- GRAPH -->
+
+    <div class="card">
+
+        <h2>
+            Graph Visualization
+        </h2>
+
+        <p>
+            The graph contains 7 vertices and 11 weighted edges.
+        </p>
+
+
+        <div class="graph">
+
+            <svg
+                id="graphSVG"
+                viewBox="0 0 800 500"
+            >
+
+                <!-- Edges will be generated using JavaScript -->
+
+            </svg>
+
+        </div>
+
+
+        <br>
+
+        <button onclick="runAlgorithms()">
+            Run MST Algorithms
+        </button>
+
+        <button onclick="resetGraph()">
+            Reset Graph
+        </button>
+
+    </div>
+
+
+    <!-- RESULTS -->
+
+    <div class="card">
+
+        <h2>
+            Algorithm Results
+        </h2>
+
+
+        <div class="results">
+
+
+            <!-- KRUSKAL -->
+
+            <div class="result">
+
+                <h3>
+                    Kruskal's MST
+                </h3>
+
+                <ul
+                    class="edge-list"
+                    id="kruskalEdges"
+                >
+
+                    <li>
+                        Click "Run MST Algorithms"
+                    </li>
+
+                </ul>
+
+                <div
+                    class="cost"
+                    id="kruskalCost"
+                >
+                    Total Cost: -
+                </div>
+
+            </div>
+
+
+            <!-- PRIM -->
+
+            <div class="result">
+
+                <h3>
+                    Prim's MST
+                </h3>
+
+                <ul
+                    class="edge-list"
+                    id="primEdges"
+                >
+
+                    <li>
+                        Click "Run MST Algorithms"
+                    </li>
+
+                </ul>
+
+                <div
+                    class="cost"
+                    id="primCost"
+                >
+                    Total Cost: -
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- COMPARISON -->
+
+    <div class="card">
+
+        <h2>
+            MST Comparison
+        </h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Algorithm
+                    </th>
+
+                    <th>
+                        MST Edges
+                    </th>
+
+                    <th>
+                        Total Cost
+                    </th>
+
+                    <th>
+                        Approach
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="comparisonTable">
+
+                <tr>
+
+                    <td>
+                        Kruskal
+                    </td>
+
+                    <td>
+                        -
+                    </td>
+
+                    <td>
+                        -
+                    </td>
+
+                    <td>
+                        Edge-based
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        Prim
+                    </td>
+
+                    <td>
+                        -
+                    </td>
+
+                    <td>
+                        -
+                    </td>
+
+                    <td>
+                        Vertex-based
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- COMPLEXITY -->
+
+    <div class="card">
+
+        <h2>
+            Algorithm Complexity
+        </h2>
+
+
+        <div class="complexity">
+
+
+            <div class="complexity-box">
+
+                <h3>
+                    Kruskal's Algorithm
+                </h3>
+
+                <p>
+                    <b>Time Complexity:</b>
+                    O(E log E)
+                </p>
+
+                <p>
+                    <b>Space Complexity:</b>
+                    O(V)
+                </p>
+
+                <p>
+                    Uses Union-Find / Disjoint Set.
+                </p>
+
+            </div>
+
+
+            <div class="complexity-box">
+
+                <h3>
+                    Prim's Algorithm
+                </h3>
+
+                <p>
+                    <b>Time Complexity:</b>
+                    O(E log V)
+                </p>
+
+                <p>
+                    <b>Space Complexity:</b>
+                    O(V + E)
+                </p>
+
+                <p>
+                    Uses a Priority Queue.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <footer>
+
+        Minimum Spanning Tree Analysis
+
+    </footer>
+
+</div>
+
+
+<script>
+
+
+// =====================================================
+// GRAPH DATA
+// =====================================================
+
+const n = 7;
+
+
+const edges = [
+
+    { w: 7, u: 0, v: 1 },
+
+    { w: 5, u: 0, v: 3 },
+
+    { w: 8, u: 1, v: 2 },
+
+    { w: 9, u: 1, v: 3 },
+
+    { w: 7, u: 1, v: 4 },
+
+    { w: 5, u: 2, v: 4 },
+
+    { w: 15, u: 3, v: 4 },
+
+    { w: 6, u: 3, v: 5 },
+
+    { w: 8, u: 4, v: 5 },
+
+    { w: 9, u: 4, v: 6 },
+
+    { w: 11, u: 5, v: 6 }
+
+];
+
+
+// Node positions
+
+const positions = {
+
+    0: { x: 120, y: 100 },
+
+    1: { x: 350, y: 80 },
+
+    2: { x: 650, y: 100 },
+
+    3: { x: 180, y: 300 },
+
+    4: { x: 450, y: 280 },
+
+    5: { x: 250, y: 430 },
+
+    6: { x: 650, y: 400 }
+
+};
+
+
+// =====================================================
+// DRAW GRAPH
+// =====================================================
+
+function drawGraph(mstEdges = []) {
+
+    const svg =
+        document.getElementById("graphSVG");
+
+
+    svg.innerHTML = "";
+
+
+    // Draw edges
+
+    edges.forEach(function(edge) {
+
+        let p1 =
+            positions[edge.u];
+
+        let p2 =
+            positions[edge.v];
+
+
+        let isMST =
+            mstEdges.some(function(e) {
+
+                return (
+
+                    (e.u === edge.u &&
+                     e.v === edge.v)
+
+                    ||
+
+                    (e.u === edge.v &&
+                     e.v === edge.u)
+
+                );
+
+            });
+
+
+        let line =
+            document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "line"
+            );
+
+
+        line.setAttribute(
+            "x1",
+            p1.x
+        );
+
+        line.setAttribute(
+            "y1",
+            p1.y
+        );
+
+        line.setAttribute(
+            "x2",
+            p2.x
+        );
+
+        line.setAttribute(
+            "y2",
+            p2.y
+        );
+
+
+        line.setAttribute(
+            "class",
+            isMST ?
+            "mst-edge" :
+            "edge"
+        );
+
+
+        svg.appendChild(line);
+
+
+        // Weight
+
+        let text =
+            document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "text"
+            );
+
+
+        text.setAttribute(
+            "x",
+            (p1.x + p2.x) / 2
+        );
+
+        text.setAttribute(
+            "y",
+            (p1.y + p2.y) / 2 - 8
+        );
+
+
+        text.setAttribute(
+            "class",
+            "weight"
+        );
+
+
+        text.textContent =
+            edge.w;
+
+
+        svg.appendChild(text);
+
+    });
+
+
+    // Draw vertices
+
+    Object.keys(positions).forEach(
+        function(key) {
+
+            let p =
+                positions[key];
+
+
+            let circle =
+                document.createElementNS(
+                    "http://www.w3.org/2000/svg",
+                    "circle"
+                );
+
+
+            circle.setAttribute(
+                "cx",
+                p.x
+            );
+
+            circle.setAttribute(
+                "cy",
+                p.y
+            );
+
+            circle.setAttribute(
+                "r",
+                25
+            );
+
+            circle.setAttribute(
+                "class",
+                "node"
+            );
+
+
+            svg.appendChild(circle);
+
+
+            let text =
+                document.createElementNS(
+                    "http://www.w3.org/2000/svg",
+                    "text"
+                );
+
+
+            text.setAttribute(
+                "x",
+                p.x
+            );
+
+            text.setAttribute(
+                "y",
+                p.y
+            );
+
+            text.setAttribute(
+                "class",
+                "node-text"
+            );
+
+
+            text.textContent =
+                key;
+
+
+            svg.appendChild(text);
+
+        }
+    );
+
+}
+
+
+
+// =====================================================
+// UNION FIND
+// =====================================================
+
+class UnionFind {
+
+    constructor(n) {
+
+        this.parent =
+            Array.from(
+                { length: n },
+                (_, i) => i
+            );
+
+        this.rank =
+            new Array(n).fill(0);
+
+    }
+
+
+    find(x) {
+
+        if (
+            this.parent[x] !== x
+        ) {
+
+            this.parent[x] =
+                this.find(
+                    this.parent[x]
+                );
+
+        }
+
+        return this.parent[x];
+
+    }
+
+
+    union(x, y) {
+
+        let rx =
+            this.find(x);
+
+        let ry =
+            this.find(y);
+
+
+        if (rx === ry) {
+
+            return false;
+
+        }
+
+
+        if (
+            this.rank[rx] <
+            this.rank[ry]
+        ) {
+
+            [rx, ry] =
+                [ry, rx];
+
+        }
+
+
+        this.parent[ry] = rx;
+
+
+        if (
+            this.rank[rx] ===
+            this.rank[ry]
+        ) {
+
+            this.rank[rx]++;
+
+        }
+
+
+        return true;
+
+    }
+
+}
+
+
+
+// =====================================================
+// KRUSKAL ALGORITHM
+// =====================================================
+
+function kruskal(n, edges) {
+
+    let sortedEdges =
+        [...edges].sort(
+            (a, b) => a.w - b.w
+        );
+
+
+    let uf =
+        new UnionFind(n);
+
+
+    let mst = [];
+
+    let cost = 0;
+
+
+    for (
+        let edge of sortedEdges
+    ) {
+
+        if (
+            uf.union(
+                edge.u,
+                edge.v
+            )
+        ) {
+
+            mst.push(edge);
+
+            cost += edge.w;
+
+
+            if (
+                mst.length === n - 1
+            ) {
+
+                break;
+
+            }
+
+        }
+
+    }
+
+
+    return {
+        mst: mst,
+        cost: cost
+    };
+
+}
+
+
+
+// =====================================================
+// PRIM ALGORITHM
+// =====================================================
+
+function prim(n, edges, start = 0) {
+
+
+    // Create adjacency list
+
+    let adj =
+        Array.from(
+            { length: n },
+            () => []
+        );
+
+
+    edges.forEach(function(edge) {
+
+        adj[edge.u].push({
+            v: edge.v,
+            w: edge.w
+        });
+
+
+        adj[edge.v].push({
+            v: edge.u,
+            w: edge.w
+        });
+
+    });
+
+
+    let key =
+        new Array(n).fill(Infinity);
+
+
+    let parent =
+        new Array(n).fill(-1);
+
+
+    let inMST =
+        new Array(n).fill(false);
+
+
+    key[start] = 0;
+
+
+    // Simple priority queue
+
+    let pq = [
+
+        {
+            w: 0,
+            u: start
+        }
+
+    ];
+
+
+    let mst = [];
+
+    let cost = 0;
+
+
+    while (pq.length > 0) {
+
+
+        // Sort by weight
+
+        pq.sort(
+            (a, b) => a.w - b.w
+        );
+
+
+        let current =
+            pq.shift();
+
+
+        let u =
+            current.u;
+
+
+        if (inMST[u]) {
+
+            continue;
+
+        }
+
+
+        inMST[u] = true;
+
+
+        if (
+            parent[u] !== -1
+        ) {
+
+            mst.push({
+
+                u: parent[u],
+
+                v: u,
+
+                w: current.w
+
+            });
+
+
+            cost += current.w;
+
+        }
+
+
+        // Check neighbours
+
+        adj[u].forEach(
+            function(edge) {
+
+                let v = edge.v;
+
+                let wt = edge.w;
+
+
+                if (
+                    !inMST[v] &&
+                    wt < key[v]
+                ) {
+
+                    key[v] = wt;
+
+                    parent[v] = u;
+
+
+                    pq.push({
+
+                        w: wt,
+
+                        u: v
+
+                    });
+
+                }
+
+            }
+        );
+
+    }
+
+
+    return {
+
+        mst: mst,
+
+        cost: cost
+
+    };
+
+}
+
+
+
+// =====================================================
+// DISPLAY RESULTS
+// =====================================================
+
+function displayEdges(
+    elementId,
+    mst
+) {
+
+    let element =
+        document.getElementById(
+            elementId
+        );
+
+
+    element.innerHTML = "";
+
+
+    mst.forEach(function(edge) {
+
+        let li =
+            document.createElement(
+                "li"
+            );
+
+
+        li.innerHTML =
+            "Edge (" +
+            edge.u +
+            " - " +
+            edge.v +
+            ") &nbsp; Weight: <b>" +
+            edge.w +
+            "</b>";
+
+
+        element.appendChild(li);
+
+    });
+
+}
+
+
+
+// =====================================================
+// RUN ALGORITHMS
+// =====================================================
+
+function runAlgorithms() {
+
+
+    let kruskalResult =
+        kruskal(
+            n,
+            edges
+        );
+
+
+    let primResult =
+        prim(
+            n,
+            edges
+        );
+
+
+    // Display Kruskal
+
+    displayEdges(
+        "kruskalEdges",
+        kruskalResult.mst
+    );
+
+
+    document.getElementById(
+        "kruskalCost"
+    ).innerHTML =
+
+        "Total Cost: " +
+        kruskalResult.cost;
+
+
+    // Display Prim
+
+    displayEdges(
+        "primEdges",
+        primResult.mst
+    );
+
+
+    document.getElementById(
+        "primCost"
+    ).innerHTML =
+
+        "Total Cost: " +
+        primResult.cost;
+
+
+    // Highlight Kruskal MST
+
+    drawGraph(
+        kruskalResult.mst
+    );
+
+
+    // Comparison table
+
+    document.getElementById(
+        "comparisonTable"
+    ).innerHTML = `
+
+        <tr>
+
+            <td>
+                Kruskal
+            </td>
+
+            <td>
+                ${kruskalResult.mst.length}
+            </td>
+
+            <td>
+                ${kruskalResult.cost}
+            </td>
+
+            <td>
+                Edge-based
+            </td>
+
+        </tr>
+
+
+        <tr>
+
+            <td>
+                Prim
+            </td>
+
+            <td>
+                ${primResult.mst.length}
+            </td>
+
+            <td>
+                ${primResult.cost}
+            </td>
+
+            <td>
+                Vertex-based
+            </td>
+
+        </tr>
+
+    `;
+
+}
+
+
+
+// =====================================================
+// RESET
+// =====================================================
+
+function resetGraph() {
+
+
+    document.getElementById(
+        "kruskalEdges"
+    ).innerHTML = `
+
+        <li>
+            Click "Run MST Algorithms"
+        </li>
+
+    `;
+
+
+    document.getElementById(
+        "primEdges"
+    ).innerHTML = `
+
+        <li>
+            Click "Run MST Algorithms"
+        </li>
+
+    `;
+
+
+    document.getElementById(
+        "kruskalCost"
+    ).textContent =
+        "Total Cost: -";
+
+
+    document.getElementById(
+        "primCost"
+    ).textContent =
+        "Total Cost: -";
+
+
+    document.getElementById(
+        "comparisonTable"
+    ).innerHTML = `
+
+        <tr>
+
+            <td>
+                Kruskal
+            </td>
+
+            <td>-</td>
+
+            <td>-</td>
+
+            <td>
+                Edge-based
+            </td>
+
+        </tr>
+
+
+        <tr>
+
+            <td>
+                Prim
+            </td>
+
+            <td>-</td>
+
+            <td>-</td>
+
+            <td>
+                Vertex-based
+            </td>
+
+        </tr>
+
+    `;
+
+
+    drawGraph();
+
+}
+
+
+
+// =====================================================
+// INITIAL GRAPH
+// =====================================================
+
+drawGraph();
+
+</script>
+
+</body>
+</html>
